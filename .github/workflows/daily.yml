@@ -1042,6 +1042,27 @@ jobs:
               print(f'[im3_detail split] {len(det)} entries -> im3_detail.json ({len(txt)/1e6:.2f} MB); data.json now {os.path.getsize(p)/1e6:.2f} MB')
           else:
               print('[im3_detail split] nothing to split (detail absent or already split)')
+          # v1.619.0 data split: scanner-only state stores (no page reads them) -> data_side.json.
+          # Union with any side file already present (inline wins), so a run that inlines nothing never shrinks it.
+          _SK = ('qaccel_store', 'momentum_store', 'moat_cover')
+          d=json.load(open(p))
+          inl={k:d[k] for k in _SK if k in d}
+          if inl:
+              side={}
+              if os.path.exists('data_side.json'):
+                  try:
+                      side=json.load(open('data_side.json'))
+                  except Exception as e:
+                      print(f'[side split] existing data_side.json unreadable ({e}) -- rebuilt from inline values')
+              side.update(inl)
+              txt=json.dumps(side, separators=(',',':'), default=str)
+              open('data_side.json.tmp','w').write(txt); os.replace('data_side.json.tmp','data_side.json')
+              for k in inl: d.pop(k, None)
+              d['side_ref']={'file':'data_side.json','keys':sorted(side),'bytes':len(txt)}
+              json.dump(d, open(p,'w'), separators=(',',':'), default=str)
+              print(f'[side split] {sorted(inl)} -> data_side.json ({len(txt)/1e3:.0f} KB); data.json now {os.path.getsize(p)/1e6:.2f} MB')
+          else:
+              print('[side split] nothing to split (state stores absent or already split)')
           PY
 
       - name: Write wall-time into data.json meta
@@ -1076,6 +1097,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data.json .im3_scorer_hash .scanner_inputs_hash
           [ -f im3_detail.json ] && git add im3_detail.json || true          # v1.475 split detail file
+          [ -f data_side.json ] && git add data_side.json || true            # v1.619.0 scanner-only state stores
           [ -f .im3_psx_hash ] && git add .im3_psx_hash || true
           [ -f psx_history_cache.json ] && git add psx_history_cache.json || true
           [ -f fwd_eps_hist.json ] && git add fwd_eps_hist.json || true             # v1.586.0 carry-forward blocks moved out of data.json
