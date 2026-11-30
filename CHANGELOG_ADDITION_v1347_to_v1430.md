@@ -1,3 +1,14 @@
+## scanner v1.618.1 (28 Nov 2026) - removed the $58,000 estate-tax figure from the APD research risk line (the figure was our own arithmetic, not from the research)
+
+## scanner v1.618.0 / index v5.486 (28 Nov 2026) - APD RESEARCH SUMMARY on Tab 17
+- Read all nine files in the APD research zip (index plus eight dated pieces, 4 May to 28 Nov 2026), word by word. Where files disagreed, the later file won; file 08 holds the orders actually placed.
+- New panel under the APD exit plan: bottom line; four cards (business from the 5 Nov results, analysts, valuation, price trend); a floors and ceilings table with a plain-language reason and what to do at each of 10 levels; next week's bull, base and bear paths; a dated calendar from 30 Nov to May 2027; history; risks; and an open-items box.
+- Open items shown, not resolved: the $344.75 odds (about 40% history-adjusted vs about 60% full replay; the later figure is shown), target conflicts (Bernstein $375 vs $373; Deutsche Bank $325 vs $320), the 4 Feb 2027 results date (not confirmed by the company), Morningstar fair value (unverified), and the US estate-tax figure (own arithmetic; confirm with a cross-border tax adviser).
+- Superseded orders recorded as dropped: $319.80, $323.50 and $335.50 from earlier research.
+- Corrections recorded: 52-week low $229.11 (10 Dec 2025), 2022 high $328.56, five-year range about $212 to $341.
+- Data: the scanner adds an apd_research block of facts. No change to order, fetch or scoring logic.
+- Test: panel rendered from the real builder output; no blank, undefined or NaN values; all 10 levels and 9 calendar rows present.
+
 ## scanner v1.617.0 / index v5.485 (28 Nov 2026) - APD EXIT PLAN panel on Tab 17
 - New panel on Tab 17, between the header tiles and the account total. It shows the three-stage exit plan you decided on 28 Nov.
 - Price ladder from the live price to the $374.75 full exit, with markers at the $341.14 stage 2 trigger and the $344.75 stage 1 top.
