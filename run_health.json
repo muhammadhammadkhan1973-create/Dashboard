@@ -1,9 +1,9 @@
 {
- "t0": 1796124233,
+ "t0": 1796125850,
  "marks": {
-  "setup_done": 1796124249,
-  "scanner_done": 1796124999,
-  "scoring_done": 1796125149
+  "setup_done": 1796125872,
+  "scanner_done": 1796126718,
+  "scoring_done": 1796126847
  },
  "check_verdict": {
   "book_at_check": 0,
@@ -26,17 +26,17 @@
   "full": true,
   "sel": 201,
   "force_suppressed": false,
-  "reason": "FULL_RESCORE_env",
-  "detail_missing": 29,
+  "reason": "self_heal_backfill",
+  "detail_missing": 201,
   "n_universe": 201
  },
- "t_end": 1796125153,
+ "t_end": 1796126851,
  "status": "success",
- "wall_sec": 920,
+ "wall_sec": 1001,
  "segments_sec": {
-  "setup": 16,
-  "scanner": 750,
-  "scoring": 150,
+  "setup": 22,
+  "scanner": 846,
+  "scoring": 129,
   "commit_tail": 4
  }
 }
