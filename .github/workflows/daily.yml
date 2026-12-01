@@ -1054,8 +1054,14 @@ jobs:
                       side=json.load(open('data_side.json'))
                   except Exception as e:
                       print(f'[side split] existing data_side.json unreadable ({e}) -- rebuilt from inline values')
+              _old_n=len(json.dumps(side, separators=(',',':'), default=str)) if side else 0
               side.update(inl)
               txt=json.dumps(side, separators=(',',':'), default=str)
+              # v1.619.1 shrink guard: a store that suddenly halves is almost always a failed carry, not a real trim.
+              # Keep the larger previous file as data_side.prev.json so it can be restored by hand.
+              if _old_n and len(txt) < 0.6*_old_n and os.path.exists('data_side.json'):
+                  import shutil; shutil.copyfile('data_side.json','data_side.prev.json')
+                  print(f'::warning::[side split] data_side.json shrank {_old_n/1e3:.0f} KB -> {len(txt)/1e3:.0f} KB; previous copy kept as data_side.prev.json')
               open('data_side.json.tmp','w').write(txt); os.replace('data_side.json.tmp','data_side.json')
               for k in inl: d.pop(k, None)
               d['side_ref']={'file':'data_side.json','keys':sorted(side),'bytes':len(txt)}
@@ -1098,6 +1104,7 @@ jobs:
           git add data.json .im3_scorer_hash .scanner_inputs_hash
           [ -f im3_detail.json ] && git add im3_detail.json || true          # v1.475 split detail file
           [ -f data_side.json ] && git add data_side.json || true            # v1.619.0 scanner-only state stores
+          [ -f data_side.prev.json ] && git add data_side.prev.json || true  # v1.619.1 shrink-guard backup
           [ -f .im3_psx_hash ] && git add .im3_psx_hash || true
           [ -f psx_history_cache.json ] && git add psx_history_cache.json || true
           [ -f fwd_eps_hist.json ] && git add fwd_eps_hist.json || true             # v1.586.0 carry-forward blocks moved out of data.json
