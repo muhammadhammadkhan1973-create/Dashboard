@@ -1,42 +1,36 @@
 {
- "t0": 1796125850,
+ "t0": 1796135425,
  "marks": {
-  "setup_done": 1796125872,
-  "scanner_done": 1796126718,
-  "scoring_done": 1796126847
+  "setup_done": 1796135455,
+  "scanner_done": 1796135702,
+  "scoring_done": 1796135723
  },
  "check_verdict": {
-  "book_at_check": 0,
-  "universe": 201,
-  "missing_im3": 201,
-  "missing_sample": [
-   "AAPL",
-   "ABCL",
-   "ADP",
-   "AEVA",
-   "AGIO"
-  ],
-  "full_rescore": true,
+  "book_at_check": 597,
+  "universe": 216,
+  "missing_im3": 0,
+  "missing_sample": [],
+  "full_rescore": false,
   "scorer_changed": false,
-  "stale": true,
-  "last_scored_seen": "None"
+  "stale": false,
+  "last_scored_seen": "2026-11-27T18:33:27"
  },
  "scoring_entry": {
-  "score_list": 201,
-  "full": true,
-  "sel": 201,
+  "score_list": 0,
+  "full": false,
+  "sel": 0,
   "force_suppressed": false,
-  "reason": "self_heal_backfill",
-  "detail_missing": 201,
-  "n_universe": 201
+  "reason": "incremental",
+  "detail_missing": 63,
+  "n_universe": 216
  },
- "t_end": 1796126851,
+ "t_end": 1796135729,
  "status": "success",
- "wall_sec": 1001,
+ "wall_sec": 304,
  "segments_sec": {
-  "setup": 22,
-  "scanner": 846,
-  "scoring": 129,
-  "commit_tail": 4
+  "setup": 30,
+  "scanner": 247,
+  "scoring": 21,
+  "commit_tail": 6
  }
 }
