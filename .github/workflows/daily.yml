@@ -57,9 +57,90 @@ jobs:
           cache: 'pip'
           cache-dependency-path: requirements.txt
 
+      - name: Restore state if data.json lost its memory (v1.619.2)
+        # 1 Dec 2026: data.json was twice replaced by hand with a wrong / empty file; each scan then ran with no
+        # memory and committed the loss. This step checks the file BEFORE anything reads it. If it is unreadable,
+        # has too few blocks, or has almost no daily history, it restores the newest healthy copy from git history
+        # (falling back to the owner's own upload commit, which is never squashed). Side stores are restored too.
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          PIN = 'a9c23a1efd39beff61462225a17ce92d8dabf085'      # owner upload: 'data (92).json' = full 7.8 MB state, data_side.json = recovered stores
+          PIN_DATA = 'data (92).json'
+          MIN_KEYS, MIN_HIST = 100, 30
+          def health(raw):
+              try:
+                  d = json.loads(raw)
+                  return (len(d), len(d.get('history') or [])) if isinstance(d, dict) else (0, 0)
+              except Exception:
+                  return (0, 0)
+          def ok(h): return h[0] >= MIN_KEYS and h[1] >= MIN_HIST
+          def git(*a):
+              return subprocess.run(['git'] + list(a), capture_output=True)
+          cur = open('data.json', 'rb').read() if os.path.exists('data.json') else b''
+          h = health(cur)
+          if ok(h):
+              print(f'[state guard] data.json healthy ({h[0]} blocks, {h[1]} days of history) -- nothing to restore')
+          else:
+              print(f'::warning::[state guard] data.json has LOST ITS MEMORY ({len(cur)} bytes, {h[0]} blocks, {h[1]} days of history) -- restoring from git history')
+              good, src = None, None
+              git('fetch', '--depth=40', 'origin', 'main')
+              revs = git('log', '--format=%H', '-40', 'FETCH_HEAD', '--', 'data.json').stdout.decode().split()
+              for r in revs:
+                  raw = git('show', r + ':data.json').stdout
+                  if ok(health(raw)):
+                      good, src = raw, r[:7] + ':data.json'; break
+              if good is None:
+                  git('fetch', '--depth=1', 'origin', PIN)
+                  raw = git('show', PIN + ':' + PIN_DATA).stdout
+                  if ok(health(raw)):
+                      good, src = raw, PIN[:7] + ':' + PIN_DATA
+              if good is None:
+                  print('::error title=State restore failed::no healthy data.json found in git history -- stopping so the loss is not committed again')
+                  raise SystemExit(1)
+              open('data.json.tmp', 'wb').write(good); os.replace('data.json.tmp', 'data.json')
+              hh = health(good)
+              print(f'[state guard] data.json RESTORED from {src} ({len(good)} bytes, {hh[0]} blocks, {hh[1]} days of history)')
+          # Side stores are checked on EVERY run, not only when data.json was restored: on 1 Dec the main file was repaired by hand
+          # while data_side.json still held the collapsed copy. A collapse = under 30 daily snapshots while another copy has at least double.
+          def side_score(raw):
+              try:
+                  s = json.loads(raw); return (len(s.get('momentum_store') or []), len(s.get('qaccel_store') or {}))
+              except Exception:
+                  return (-1, -1)
+          cur_side = open('data_side.json', 'rb').read() if os.path.exists('data_side.json') else b''
+          cs = side_score(cur_side)
+          if cs[0] >= 30:
+              print(f'[state guard] data_side.json healthy (history {cs}) -- nothing to restore')
+          else:
+              cands = {}
+              if os.path.exists('data_side.prev.json'): cands['data_side.prev.json'] = open('data_side.prev.json', 'rb').read()
+              git('fetch', '--depth=1', 'origin', PIN)
+              raw = git('show', PIN + ':data_side.json').stdout
+              if raw: cands[PIN[:7] + ':data_side.json'] = raw
+              best = max(cands, key=lambda k: side_score(cands[k])) if cands else None
+              if best and side_score(cands[best])[0] >= max(30, 2 * max(cs[0], 1)):
+                  open('data_side.json.tmp', 'wb').write(cands[best]); os.replace('data_side.json.tmp', 'data_side.json')
+                  print(f'::warning::[state guard] data_side.json had collapsed (history {cs}) -- RESTORED from {best} (history {side_score(cands[best])})')
+              else:
+                  print(f'[state guard] data_side.json is short (history {cs}) and no fuller copy exists -- left as is')
+          PY
+
       - name: Install dependencies
         run: |
           pip install -r requirements.txt
+
+      - name: Smoke test -- blocks a bad run before it writes anything (v1.620.0)
+        # Loads scanner.py exactly as the real run does (every top-level statement, in file order) and checks that the
+        # previous results are readable and carry their history. A failure stops the job here, so nothing is saved.
+        run: |
+          python3 -m py_compile scanner.py
+          # an older scanner does not know --selfcheck and would start a full scan here, so check for support first
+          if grep -q -- "'--selfcheck' in sys.argv" scanner.py; then
+            python3 scanner.py --selfcheck
+          else
+            echo "this scanner version has no self-check; compile check only"
+          fi
 
       - name: Compute scanner inputs hash (skip-guard)
         id: inputs_hash
@@ -1099,6 +1180,23 @@ jobs:
 
       - name: Commit data.json
         run: |
+          # v1.619.2 COMMIT GATE: never save a memory-less data.json over a healthy one. If this run's file is
+          # unreadable, or its daily history collapsed while the committed copy still has it, stop here.
+          python3 - <<'PY'
+          import json, subprocess, sys
+          def health(raw):
+              try:
+                  d = json.loads(raw); return (len(d), len(d.get('history') or []))
+              except Exception:
+                  return (0, 0)
+          new = health(open('data.json', 'rb').read())
+          old = health(subprocess.run(['git', 'show', 'HEAD:data.json'], capture_output=True).stdout)
+          print(f'[commit gate] this run: {new[0]} blocks / {new[1]} days of history; committed copy: {old[0]} blocks / {old[1]} days')
+          if new[0] < 100:
+              print('::error title=Commit blocked::this run produced an unreadable or near-empty data.json'); sys.exit(1)
+          if old[1] >= 30 and new[1] < 30:
+              print('::error title=Commit blocked::this run lost the daily history (memory-less run) -- the healthy committed copy is kept'); sys.exit(1)
+          PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data.json .im3_scorer_hash .scanner_inputs_hash
