@@ -1,10 +1,11 @@
 {
- "t0": 1796214012,
+ "t0": 1796217523,
  "marks": {
-  "setup_done": 1796214037,
-  "scanner_done": 1796214346,
-  "scoring_done": 1796214376
+  "setup_done": 1796217547,
+  "scanner_done": 1796217547,
+  "scoring_done": 1796217561
  },
+ "skipped_guard": "manual re-run, inputs unchanged, data.json <90min old -- identical output guaranteed; tick force_im3 to override",
  "check_verdict": {
   "book_at_check": 599,
   "universe": 219,
@@ -24,13 +25,13 @@
   "detail_missing": 68,
   "n_universe": 219
  },
- "t_end": 1796214392,
+ "t_end": 1796217565,
  "status": "success",
- "wall_sec": 380,
+ "wall_sec": 42,
  "segments_sec": {
-  "setup": 25,
-  "scanner": 309,
-  "scoring": 30,
-  "commit_tail": 16
+  "setup": 24,
+  "scanner": 0,
+  "scoring": 14,
+  "commit_tail": 4
  }
 }
