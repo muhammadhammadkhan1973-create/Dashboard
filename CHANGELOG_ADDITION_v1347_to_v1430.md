@@ -1,3 +1,41 @@
+## scanner v1.620.0 / index v5.487 / workflow (1 Dec 2026) - LEDGER RELIABILITY LAYER, RUN-HEALTH BANNER, SMOKE TEST
+Source: the ten-point audit from another session, items 2 to 10 (item 1, security, excluded by the owner). Its figures were checked against the ledger first.
+What the check found: the figures are right, but EVERY finished 3-month result (314) is reconstructed from git history and none was logged live; the 911 "unlabeled" rows it counted as suspect are live rows that simply had no label. Much of what it listed was already half-built (live labels, 50-day exit tracking, shadow lanes, the half-vote rule), so this version extends the evidence layer instead of adding parallel machinery.
+- Item 5 (live vs reconstructed): every ledger row now carries a label (894 unlabeled rows marked live); every rate shows its sample size and how many calls were live.
+- Item 3 (sector benchmark): each US signal records its sector fund (11 sector funds) and the fund's price on the signal day; results are graded against the sector as they mature. Forward only: no sector prices exist for past dates, so nothing is back-filled. Closes come from the sector board the run already fetches (no extra request).
+- Item 6 (exit plan): every new signal is born with a floor, a ceiling and a cancel line, each with a plain reason. Floor exits are tracked forward only. Each engine shows raw result versus result with the exit rules.
+- Item 4 (reliability): one plain line per engine (wins of finished calls, live vs reconstructed, typical gap, flag when a few big winners carry the average, sector rate). New "How far to trust each engine" table on the Results tab.
+- Item 7 (new versions): every new-version lane gets a trial verdict: ON TRIAL until 30 finished calls, then PASSED only if it beats the current version or the market. They were already logged silently; the verdict and display are new. Promotion stays the owner's decision.
+- Item 2 (Top-10): NOT replaced. An evidence-weighted Top-10 runs as a trial lane beside the live list (full vote only for an ON TRACK record, half otherwise; tie-breakers capped at a quarter vote). Reasons: the owner's rule of 4 Nov (engines never switched off; one change at a time), item 7's own trial rule, and the 3-month evidence being reconstructed only.
+- Found while building: Multibagger feeds the Top-10 but was never logged in the ledger, so it had no record. It is now logged as a live lane.
+- Items 8, 9 (stale while stamped success): meta.health gives a run verdict with reasons; the page shows a banner above every tab: data time and age, STALE after 30 hours, DEGRADED with reasons (would have flagged both memory-less runs of 1 Dec).
+- Item 10 (safety): scanner --selfcheck loads the file in real order and checks the previous results; the workflow runs it before the scan and stops on failure. It fails on the v1.619.0 ordering bug, a memory-less data.json and a 2-byte data.json. The workflow's side-store restore now runs on every run.
+- Not done: splitting scanner.py into modules; moving caches out of the repo; reliability chips on every card of every tab; automatic re-run of a missed scan (belongs to the scheduled agents).
+- Tests: reliability layer on the real ledger and last good data (existing marks byte-identical before and after; same-day re-run adds nothing; simulated later date fires sector grading and floor exit); self-check run for real in a repo copy; workflow steps run against real repo history; full page in a browser at 1200 and 390 px in clean, degraded and stale states. Not yet proven live.
+
+## workflow v1.619.2 (1 Dec 2026) - SELF-RESTORE and COMMIT GATE (daily.yml only)
+- What happened: data.json was replaced by hand twice on 1 Dec (16:21 PKT with the side file; 16:49 PKT a web rename of the 7.8 MB upload saved a 2-byte file). Two scans then ran with no memory (920 s and 1,001 s) and committed the loss: daily history 155 days -> 1, score book 597 -> 201.
+- New step before anything reads data.json: if the file is unreadable, has under 100 blocks, or under 30 days of history, the newest healthy copy is restored from git history; fallback is the owner's upload commit a9c23a1 ('data (92).json', never squashed). Side stores are restored from whichever copy holds the longest history.
+- New gate before the commit: a run whose data.json is near-empty, or whose daily history collapsed while the committed copy still has it, is stopped and not committed.
+- Tests (step code extracted from the YAML, run against the real repo history in a shallow checkout): damaged main -> restored byte-identical to the 16:05 PKT copy, side stores back to 60 days / 1,804 names; history-walk-fails case -> restored from the pinned upload; healthy file -> untouched; gate blocks a memory-less result and a 2-byte file.
+- Not yet proven live: needs one real run.
+
+## scanner v1.619.1 (1 Dec 2026) - FIX: state stores lost after the data split (my defect)
+- Defect: in v1.619.0 the list of side-store names was defined about 16,000 lines below the load that uses it. The load runs when the file is first read, so the data_side.json merge failed on an undefined name, the error was caught silently, and three state stores rebuilt from empty on the 1 Dec 00:03 UTC run: momentum_store 60 daily snapshots -> 1; qaccel_store 1,802 names -> 1,060 with history reset; moat_cover lost 2 funds and 7 weight sets.
+- Why the v1.619.0 test missed it: the test ran the loader with the name list supplied by hand, not the file in its real order.
+- Fix: the name list now sits directly above the loader. A failed or partial merge is stamped in meta.existing_load (side_error / side_merged) and raised as a warning on the page's warning list.
+- Workflow shrink guard: if data_side.json would shrink by more than 40%, the previous copy is kept as data_side.prev.json and the run prints a warning.
+- Recovery: data_side.json rebuilt from the 30 Nov 12:58 UTC commit plus the 1 Dec readings (61 daily snapshots 2 Oct - 1 Dec; 1,804 names; all funds restored). Nothing recorded on 1 Dec is dropped.
+- Tests: the real top of scanner.py executed in file order -- v1.619.0 reproduces the failure (all three stores missing), v1.619.1 restores all three; a corrupt side file now produces a visible error.
+
+## scanner v1.619.0 (30 Nov 2026) - DATA SPLIT: data.json 8.18 MB -> 7.75 MB (owner-approved)
+- Three scanner-only state stores moved out of data.json into data_side.json at the workflow split step: qaccel_store, momentum_store, moat_cover (431 KB). The page never reads them (checked: zero references in index.html).
+- The split step unions with any existing data_side.json (inline values win), so a skipped or no-op run never shrinks the side file.
+- The scanner's existing-data loader merges data_side.json back on every run, so every carry-forward sees exactly what it saw before.
+- Size governor and shipped-size sentinel now subtract the side stores, so the 9 MB ceiling is judged on what the page actually downloads.
+- Page (index.html) unchanged. Tests: split step on the live data (round trip exact, re-run is a byte-identical no-op, inline value wins); scanner loader restores all three stores identical to the live data.
+- Headroom after the split: about 1.25 MB under the 9 MB ceiling. Next candidates if needed: entry_timing (805 KB, page-read) and history (533 KB) would need a page change.
+
 ## scanner v1.618.1 (28 Nov 2026) - removed the $58,000 estate-tax figure from the APD research risk line (the figure was our own arithmetic, not from the research)
 
 ## scanner v1.618.0 / index v5.486 (28 Nov 2026) - APD RESEARCH SUMMARY on Tab 17
