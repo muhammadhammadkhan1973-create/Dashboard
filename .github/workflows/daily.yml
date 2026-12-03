@@ -7,7 +7,9 @@ on:
     # the owner's observed ~20-min wall vs the scanner's own ~5.3 min. An odd minute dodges the
     # queue spike. Dubai clock times shift by the same 23 min (06:23 / 18:23 local).
     # 2026-10-27 SCHEDULE: GitHub delivers cron ~3-5.5h late, so times are set EARLY.
-    - cron: '30 22 * * *'  # 03:30 PKT -> lands ~09:00 PKT: after NYSE close, before PSX open (A)
+    # 2026-12-03: moved 80 min earlier (was '30 22'). On 2 Dec the US close ($320.99 for APD) only reached the page at 08:13 PKT, six hours
+    # after the bell, because this run landed 4h43m late. 21:10 UTC is 10 minutes after the winter close (70 after the summer close).
+    - cron: '10 21 * * *'  # 02:10 PKT -> lands ~07:00 PKT if GitHub is as late as usual: after NYSE close, before PSX open (A)
     - cron: '0 11 * * *'   # 16:00 PKT -> after PSX close (B)
   workflow_dispatch:
     inputs:
