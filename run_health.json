@@ -1,36 +1,39 @@
 {
- "t0": 1796235712,
+ "t0": 1796267563,
  "marks": {
-  "setup_done": 1796235734,
-  "scanner_done": 1796235972,
-  "scoring_done": 1796235984
+  "setup_done": 1796267588,
+  "scanner_done": 1796267997,
+  "scoring_done": 1796268015
  },
  "check_verdict": {
   "book_at_check": 599,
-  "universe": 216,
-  "missing_im3": 0,
-  "missing_sample": [],
+  "universe": 213,
+  "missing_im3": 2,
+  "missing_sample": [
+   "ACN",
+   "KLIC"
+  ],
   "full_rescore": false,
   "scorer_changed": false,
   "stale": false,
   "last_scored_seen": "2026-12-02T13:30:35"
  },
  "scoring_entry": {
-  "score_list": 0,
+  "score_list": 2,
   "full": false,
-  "sel": 0,
+  "sel": 2,
   "force_suppressed": true,
   "reason": "incremental",
-  "detail_missing": 36,
-  "n_universe": 216
+  "detail_missing": 40,
+  "n_universe": 213
  },
- "t_end": 1796235989,
+ "t_end": 1796268020,
  "status": "success",
- "wall_sec": 277,
+ "wall_sec": 457,
  "segments_sec": {
-  "setup": 22,
-  "scanner": 238,
-  "scoring": 12,
+  "setup": 25,
+  "scanner": 409,
+  "scoring": 18,
   "commit_tail": 5
  }
 }
