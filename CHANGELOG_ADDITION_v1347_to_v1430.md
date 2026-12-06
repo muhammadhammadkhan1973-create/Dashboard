@@ -1,3 +1,11 @@
+## scanner v1.625.1 (6 Dec 2026) - WEEKEND FALSE "DEGRADED" BANNER, AND THE APD CFO CHANGE
+Trigger: audit of the 6 Dec 02:14 UTC run (health DEGRADED).
+- Finding: the banner blamed Pakistan trading data and fund flows "dated 3 Dec, 3 days old". That is normal: each day's figures are published the next working day (Friday 27 Nov's arrived Monday 30 Nov at 07:06 UTC). The late check counted calendar days, so every Sunday and Monday morning gave a false alarm.
+- Fix: blocks that refresh daily are now aged in working days (Monday to Friday). A real stall is still flagged after three missed working days, and the reason now says "working days".
+- Tests on the live data: Sunday with Thursday data, Monday before and after Friday data, Thursday with Tuesday data: all OK. Monday with Wednesday data and Friday with Monday data: DEGRADED, as they should be. Self-check passes.
+- APD research: added a dated line under risks. Air Products' 4 Dec press release (SEC 8-K) says CFO Melissa Schaeffer leaves at year end by mutual agreement; treasurer Ben Hussa becomes CFO on 1 Jan 2027. The research panel itself is still as of 28 Nov.
+- v1.625.0 (sell-plan ladder) is now live-proven: the 6 Dec run built it at the 4 Dec close ($318.48) and Tab 17 renders it with no errors.
+
 ## scanner v1.625.0 / index v5.493 (4 Dec 2026) - TAB 17: SELL-PLAN LADDER REPLACES THE "TAKE YOUR PROFIT OUT" CHART
 Trigger: owner asked whether the chart "How many APD shares to sell to take your profit out, at each price" is redundant now that orders are placed, and how to rebuild it.
 - Finding: the old chart's sums were right but it answered a question the plan has moved past. It assumed one sale at one price, one average cost ($285.71), and prices at fixed steps around today's. It did not know about the 65 shares already sold, the four orders waiting in Fidelity, stage 2, stage 3, or that the shares being sold cost $272.84.
