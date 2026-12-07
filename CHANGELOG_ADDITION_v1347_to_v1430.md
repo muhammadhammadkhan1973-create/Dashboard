@@ -1,3 +1,11 @@
+## scanner v1.626.0 / index v5.494 (7 Dec 2026) - TAB 17: 7 DEC TRANSFER TO BANK RECORDED
+Trigger: owner's Fidelity transfer confirmation, 7 Dec 2026 23:00 PKT.
+- Recorded: $6,482.41 from Fidelity cash to National Bank of Ras Al-Khaimah ****7003 (own account), confirmation QXJ7HYWD, Fidelity fee $0.00, 5-10 business days (by 21 Dec). This is the whole cash balance: $7.56 plus $6,474.85 from the 3 Dec sale of 20 shares.
+- Tab 17 now reads: Fidelity cash $0.00; $6,482.41 in transit; whole Fidelity account = the 767 APD shares only ($244,274.16 at the 4 Dec close). If the bank again takes $15.00, about $6,467.41 should land.
+- Fixed: the in-transit note had dates fixed to the November transfer ("up to 24 Nov", "kept on record until 13 Nov"); they now come from the transfer itself. The cash tile described the old November transfers even with a new one in transit; it now describes the one on its way.
+- Unchanged: the sell-plan ladder (sale money banked $21,054.54 counts sales, not transfers).
+- Tests: real builder on the live data; self-check passes; page script syntax-checked; Tab 17 rendered in a browser with no errors.
+
 ## scanner v1.625.1 (6 Dec 2026) - WEEKEND FALSE "DEGRADED" BANNER, AND THE APD CFO CHANGE
 Trigger: audit of the 6 Dec 02:14 UTC run (health DEGRADED).
 - Finding: the banner blamed Pakistan trading data and fund flows "dated 3 Dec, 3 days old". That is normal: each day's figures are published the next working day (Friday 27 Nov's arrived Monday 30 Nov at 07:06 UTC). The late check counted calendar days, so every Sunday and Monday morning gave a false alarm.
