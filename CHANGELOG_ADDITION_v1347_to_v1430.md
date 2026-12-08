@@ -1,15 +1,3 @@
-## scanner v1.628.0 / index v5.496 (8 Dec 2026) - ONE SCOREBOARD FOR EVERY ENGINE AND LANE
-Trigger: owner approved the plan to join the Results tab's two record-keepers.
-Scanner:
-- The three lanes the fixed-test ledger never graded now log into it: US Screen Survivors (top 40), PSX Screen Survivors (top 60) and PSX TCE HIGH/WATCH (price taken from the PSX candidate list, as those rows carry none). From now on every engine and lane is judged the same way: beat the index at 1 and 3 months, beat its sector fund, floor held.
-- Every engine carries a verdict from finished LIVE 3-month tests only: PROVEN (30+ tests, 55%+ beat the index), FAILING (30+, under 45%), otherwise UNPROVEN, with the count and the reconstructed rate shown for context. Thresholds are owner-approved and published with the block (verdict_rule). Today all 34 engines are UNPROVEN: none has a finished live 3-month test yet.
-- Engine names and tab numbers are published with the reliability block (one table, now at module level) so the page shows the same names everywhere.
-Page:
-- One scoreboard at the top of the Results tab: every engine and lane, its tab, verdict, 3-month and 1-month rates, finished tests (live / all) and picks logged. Ranked by the 3-month rate, live tests first.
-- A one-line "track record of the engines on this tab" strip under the heading of 11 engine tabs (US, PSX, Multibagger, M2, Explosive, Narratives, TCE, Recommended, Global discovery, PSX multibagger, World ETF), so the verdict follows the pick. Re-placed every 3 s because some tabs rebuild after the first pass.
-- The lane cards' separate audit ("Read / Biggest roadblock / To improve") is replaced by the lane's verdict chip and a pointer to its line on the scoreboard; the open-ended figures stay as a secondary view. One method of scoring, not two.
-- Tests: new feeds collected on the live data (15 US screen, 48 PSX screen, 10 PSX TCE WATCH rows); reliability block built with the real function (34 engines, 44 names, verdicts on all); self-check passes; page script syntax-checked; dashboard rendered with no errors, 0 misaligned rows, all 11 strips present. Not yet proven on a live run.
-
 ## scanner v1.627.0 / index v5.495 (8 Dec 2026) - RESULTS TAB AUDIT: BROKEN TABLES, UNREADABLE TEXT, SPLIT ERRORS, HONEST SCORING
 Trigger: owner's screenshot of the Results tab (TK row shifted; light grey text on green unreadable) and a request for a full audit.
 Page (all tabs):
