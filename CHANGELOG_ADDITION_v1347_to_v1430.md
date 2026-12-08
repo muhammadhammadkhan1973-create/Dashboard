@@ -1,3 +1,19 @@
+## scanner v1.627.0 / index v5.495 (8 Dec 2026) - RESULTS TAB AUDIT: BROKEN TABLES, UNREADABLE TEXT, SPLIT ERRORS, HONEST SCORING
+Trigger: owner's screenshot of the Results tab (TK row shifted; light grey text on green unreadable) and a request for a full audit.
+Page (all tabs):
+- Badge bug fixed dashboard-wide. Two badge scripts ("trend" and "TREND BROKEN" chips) put their badge AFTER a table cell instead of inside it. The browser made each badge an extra cell, pushing every later column one step right (the TK row, the holdings table, MU, AMD and others). Misaligned rows across the dashboard: 647 before, 0 after.
+- Shading: lighter green/red tint and dark text on the shaded cell, so numbers stay readable. Results tables up from 12px to 13px; sector column text darkened; legend enlarged.
+Results tab:
+- Chip legend restored (it was added before the intro text was set, so it was wiped every time).
+- The two Bottoms-Up M2 lanes (US M2 Quality, US M2 Turnaround) are now shown: 406 tracked names were recorded but never displayed.
+- Lanes are now scored against the index over exactly the same days (share of picks that beat it, average gap, middle pick). The old score used a "sector average" that mixed start dates (1,153 of 1,351 picks had a different window from their sector) and left out dropped names.
+- Names on the list for one day only (187) and unexplained price breaks are left out of averages; counts shown.
+- Names that dropped off show "dropped <date>" under the price (their price is the one on the day they dropped). The "down since recommended" fold now says how many are still on the list.
+- A plain trust note at the top: no pick logged on the day has yet finished a full 3-month test (0 of 357).
+Scanner:
+- Split handling in the tracker. Confirmed splits applied to the entry price (Interactive Brokers corporate actions): ABTC 1-for-15 reverse split 6 Jul (read +713%, really about -46%), SNDK 8-for-1 20 Nov (read -94%, really about -53%), SITM 3-for-1 7 Dec (read -78%, really about -35%). Any later one-run jump bigger than a 65% fall or 185% rise is flagged as a price break and kept out of averages until checked.
+- Tests: tracker on the live data (split fix applied once, unchanged on a second run); selfcheck passes; page script syntax-checked; whole dashboard rendered in a browser with no errors and 0 misaligned rows. Not yet proven on a live run.
+
 ## scanner v1.626.0 / index v5.494 (7 Dec 2026) - TAB 17: 7 DEC TRANSFER TO BANK RECORDED
 Trigger: owner's Fidelity transfer confirmation, 7 Dec 2026 23:00 PKT.
 - Recorded: $6,482.41 from Fidelity cash to National Bank of Ras Al-Khaimah ****7003 (own account), confirmation QXJ7HYWD, Fidelity fee $0.00, 5-10 business days (by 21 Dec). This is the whole cash balance: $7.56 plus $6,474.85 from the 3 Dec sale of 20 shares.
