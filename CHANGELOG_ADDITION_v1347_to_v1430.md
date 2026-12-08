@@ -1,3 +1,23 @@
+## workflow v1.628.1 (8 Dec 2026) - A SCAN RUNNING DURING AN UPLOAD SILENTLY REVERTED IT
+Trigger: audit at 12:56 PKT found GitHub back on scanner v1.627.0 / index v5.495 although the owner had uploaded v1.628.0 / v5.496 at 12:31.
+- Cause: the scan that started at 12:03 finished at 12:40. Its commit step does `git reset --soft origin/main`, but the runner's index still holds every file as checked out at 12:03. With the owner's newer commit now underneath, the stale scanner.py, index.html and changelog showed as "changes" and were committed back, reverting the upload. The workflow only ever meant to commit data files.
+- Fix (daily.yml): remember which files the run staged (data only), rebuild the index from origin/main after the reset, re-stage only those files, and refuse to commit scanner.py / index.html / im3_score.py from a scan (a warning is printed if it ever tries).
+- Proven in a throwaway repo with the exact sequence (checkout, owner upload, scan commit): old logic reverted the upload; new logic keeps the upload and the scan's data, in both the plain and the squash case.
+- Scanner and page are unchanged: re-upload the same v1.628.0 / v5.496 files together with daily.yml.
+- Why it never showed before: an owner upload had to land in the 6-9 minute window while a scan was running. Today's upload at 12:31 fell inside the 12:03-12:40 run.
+
+## scanner v1.628.0 / index v5.496 (8 Dec 2026) - ONE SCOREBOARD FOR EVERY ENGINE AND LANE
+Trigger: owner approved the plan to join the Results tab's two record-keepers.
+Scanner:
+- The three lanes the fixed-test ledger never graded now log into it: US Screen Survivors (top 40), PSX Screen Survivors (top 60) and PSX TCE HIGH/WATCH (price taken from the PSX candidate list, as those rows carry none). From now on every engine and lane is judged the same way: beat the index at 1 and 3 months, beat its sector fund, floor held.
+- Every engine carries a verdict from finished LIVE 3-month tests only: PROVEN (30+ tests, 55%+ beat the index), FAILING (30+, under 45%), otherwise UNPROVEN, with the count and the reconstructed rate shown for context. Thresholds are owner-approved and published with the block (verdict_rule). Today all 34 engines are UNPROVEN: none has a finished live 3-month test yet.
+- Engine names and tab numbers are published with the reliability block (one table, now at module level) so the page shows the same names everywhere.
+Page:
+- One scoreboard at the top of the Results tab: every engine and lane, its tab, verdict, 3-month and 1-month rates, finished tests (live / all) and picks logged. Ranked by the 3-month rate, live tests first.
+- A one-line "track record of the engines on this tab" strip under the heading of 11 engine tabs (US, PSX, Multibagger, M2, Explosive, Narratives, TCE, Recommended, Global discovery, PSX multibagger, World ETF), so the verdict follows the pick. Re-placed every 3 s because some tabs rebuild after the first pass.
+- The lane cards' separate audit ("Read / Biggest roadblock / To improve") is replaced by the lane's verdict chip and a pointer to its line on the scoreboard; the open-ended figures stay as a secondary view. One method of scoring, not two.
+- Tests: new feeds collected on the live data (15 US screen, 48 PSX screen, 10 PSX TCE WATCH rows); reliability block built with the real function (34 engines, 44 names, verdicts on all); self-check passes; page script syntax-checked; dashboard rendered with no errors, 0 misaligned rows, all 11 strips present. Not yet proven on a live run.
+
 ## scanner v1.627.0 / index v5.495 (8 Dec 2026) - RESULTS TAB AUDIT: BROKEN TABLES, UNREADABLE TEXT, SPLIT ERRORS, HONEST SCORING
 Trigger: owner's screenshot of the Results tab (TK row shifted; light grey text on green unreadable) and a request for a full audit.
 Page (all tabs):
