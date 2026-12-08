@@ -1229,12 +1229,21 @@ jobs:
           # the squash chain by design. On any lease failure the loop below re-fetches and retries;
           # if squashing is impossible it falls back to a plain commit. Data integrity: identical --
           # only the NUMBER of historical data commits changes, never the current payload.
+          # v1.628.1 (8 Dec 2026): the index still holds every file as it was CHECKED OUT when the run started. If the
+          # owner uploads code while a run is in progress, reset --soft onto the newer origin/main leaves the runner's
+          # stale scanner.py / index.html staged, and the Scan run commit silently reverts the upload (it happened at
+          # 12:40 PKT on 8 Dec: v1.628.0 -> v1.627.0). Fix: remember which files THIS run staged (data only), rebuild the
+          # index from origin/main after the reset, then re-stage only those files. Code files are never committed here.
+          staged="$(git diff --cached --name-only)"
           git fetch origin main
           if [ "$(git log -1 --format=%s origin/main)" = "Scan run" ]; then
             git reset --soft origin/main~1 2>/dev/null && echo "squashing onto previous Scan run" || git reset --soft origin/main
           else
             git reset --soft origin/main
           fi
+          git reset -q origin/main -- . 2>/dev/null || git reset -q origin/main
+          echo "$staged" | grep -v '^$' | while IFS= read -r f; do [ -e "$f" ] && git add -- "$f"; done
+          for f in scanner.py index.html im3_score.py; do git diff --quiet --cached -- "$f" 2>/dev/null || { echo "::warning title=Code file staged by the scan::$f was about to be committed by the scan; unstaging it"; git reset -q origin/main -- "$f"; }; done
           git diff --quiet --cached || git commit -m "Scan run"
           # Concurrent-run hardening. data.json is FULLY regenerated each run, so when two runs
           # overlap (manual + scheduled, or back-to-back forced runs), the loser's push is rejected
