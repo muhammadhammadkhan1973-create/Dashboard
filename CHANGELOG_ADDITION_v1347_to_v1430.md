@@ -1,3 +1,9 @@
+## scanner v1.630.1 (10 Dec 2026) - KIBOR 6-MONTH ROW MISSED ON THE FIRST LIVE FETCH
+Trigger: audit of the 09:36 PKT scan, the first on v1.630.0.
+- Result of the first live fetch: the new BSL source worked (dated 9 Dec, SBP data, banner grey), but six tenors parsed and the 6-month did not, so the headline fell back to the 1-week rate (12.39% instead of about 12.50%). The page labels its 6-month row differently from the others.
+- Fix: the parser allows a short label between the tenor and its numbers and takes the first bid/offer pair that passes the sanity check (offer at or above bid, within 1.5 points). The summary sentence "6-Month KIBOR is 12.50% versus 11.15% a year earlier" is rejected because 11.15 is below 12.50.
+- Tests: four stand-in layouts (bold label, KIBID/KIBOR prefixes, "6-Month KIBOR" in bold, and no 6-month row at all): the first three give 12.25/12.50, the last correctly gives no 6-month row. Self-check passes. index.html unchanged.
+
 ## scanner v1.630.0 / index v5.497 (10 Dec 2026) - KIBOR HAD BEEN WRONG FOR MONTHS; NEW SOURCE AND A SANITY CHECK
 Trigger: this morning's banner read DEGRADED for "psx kibor (dated 7 Dec, 3 working days old)". The audit found the stall was the tip of a bigger fault.
 - Finding: the Business Recorder scraper had locked onto one fixed article (id 40394806) since at least September. Its figures never moved (6-month 11.16%, 3-month 11.13%) while the date it stamped was the page's render date, so the block read "fresh" every day. In reality SBP raised the policy rate to 12.0% on 26 Oct 2026 (from 11.5%) and 6-month KIBOR is about 12.50% (8 Dec). The dashboard's PSX "defensive mode" verdict was still right (both numbers are above the 11% trigger), but the KIBOR figure itself was wrong, and the reports quoting it were wrong.
