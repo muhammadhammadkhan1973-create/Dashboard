@@ -187,8 +187,19 @@ jobs:
               data_ok = False
           is_manual = os.environ.get('GITHUB_EVENT_NAME', '') == 'workflow_dispatch'
           forced = str(os.environ.get('FORCE_IM3', '')).lower() == 'true'
-          # Skip ONLY on a manual, unforced re-run with unchanged inputs and a good data.json.
-          skip = bool(is_manual and inputs_unchanged and data_ok and not forced)
+          # v1.631.1 (10 Dec 2026, owner's rule): no scheduled scan runs while New York trades, and a MANUAL scan during
+          # those hours must fetch the fresh APD price. The skip-guard assumed "identical output" within 90 minutes, which
+          # is false while the market is open. So the guard may skip only when New York is closed.
+          ny_open = False
+          try:
+              import zoneinfo
+              _ny = datetime.datetime.now(zoneinfo.ZoneInfo('America/New_York'))
+              ny_open = (_ny.weekday() < 5) and (datetime.time(9, 30) <= _ny.time() < datetime.time(16, 0))
+              print(f"New York time {_ny.strftime('%a %H:%M')} -> market {'OPEN' if ny_open else 'closed'}")
+          except Exception as _e:
+              print(f"NY session check failed ({_e}) -> assuming OPEN (never skip by mistake)"); ny_open = True
+          # Skip ONLY on a manual, unforced re-run with unchanged inputs, a good data.json, and New York closed.
+          skip = bool(is_manual and inputs_unchanged and data_ok and not forced and not ny_open)
           print(f"inputs_unchanged={inputs_unchanged} (cur {cur[:8]} vs prev {prev[:8]})")
           print(f"is_manual={is_manual} data_ok={data_ok} forced={forced} -> skip_scanner={skip}")
           # Always write the current hash so the NEXT run compares against this state.
@@ -221,7 +232,7 @@ jobs:
         # the guard's reasoning lived only in the 403-walled Actions log. Now a skipped run
         # stamps WHY into run_health.json, so a short run self-explains from the repo alone.
         run: |
-          echo "Scanner skipped — manual re-run with unchanged inputs and a fresh data.json (<90 min). IM3 steps below still run against the existing data.json. Tick force_im3 to override."
+          echo "Scanner skipped — manual re-run with unchanged inputs, a fresh data.json (<90 min) and New York closed. IM3 steps below still run against the existing data.json. Tick force_im3 to override."
           python3 -c "import json,time; j=json.load(open('.run_marks.json')); j['skipped_guard']='manual re-run, inputs unchanged, data.json <90min old -- identical output guaranteed; tick force_im3 to override'; json.dump(j,open('.run_marks.json','w'))" || true
 
       - name: Inline im3_detail for the scorer (skipped runs)
