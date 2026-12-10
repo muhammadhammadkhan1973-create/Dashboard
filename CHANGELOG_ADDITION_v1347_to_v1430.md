@@ -1,3 +1,20 @@
+## scanner v1.630.0 / index v5.497 (10 Dec 2026) - KIBOR HAD BEEN WRONG FOR MONTHS; NEW SOURCE AND A SANITY CHECK
+Trigger: this morning's banner read DEGRADED for "psx kibor (dated 7 Dec, 3 working days old)". The audit found the stall was the tip of a bigger fault.
+- Finding: the Business Recorder scraper had locked onto one fixed article (id 40394806) since at least September. Its figures never moved (6-month 11.16%, 3-month 11.13%) while the date it stamped was the page's render date, so the block read "fresh" every day. In reality SBP raised the policy rate to 12.0% on 26 Oct 2026 (from 11.5%) and 6-month KIBOR is about 12.50% (8 Dec). The dashboard's PSX "defensive mode" verdict was still right (both numbers are above the 11% trigger), but the KIBOR figure itself was wrong, and the reports quoting it were wrong.
+- Since 7 Dec even that article stopped being found, so the block was carried unchanged; that is what finally tripped the banner.
+- Fix: new primary source, BSL's rates page (prints the table and its data date, SBP data). Business Recorder stays only as a fallback and may no longer pass its page date off as the data date (the last trusted date is carried instead; an unknown date reads as stale, never fresh). SBP policy rate recorded as a dated fact (12.0% since 26 Oct 2026; next decision 14 Dec 2026). Defensive mode now uses the higher of KIBOR and the policy rate. A sanity check flags any 6-month KIBOR more than 1.25 points above, or 0.25 below, the policy rate.
+- Page: the KIBOR box shows the policy rate with its date and next decision, a "check this reading" line when the two disagree, and says plainly when the source printed no date.
+- Tests: the builder was run on a stand-in page shaped like BSL's text (12.50%, dated 8 Dec: parsed, fresh, not suspect), with BSL down and the old BR figure (11.16%: date carried, stale, flagged suspect), with both down (carried), and with a page missing its date (last trusted date kept). The BSL fetch itself could not be run from here (site not reachable from the sandbox), so the first live scan is the real test. Self-check passes; KIBOR box rendered with no errors.
+- Open: the policy rate is a hand-entered fact; update it after the 14 Dec decision.
+
+## scanner v1.629.0 (8 Dec 2026) - TAB 17: 7 DEC TRANSFER RECEIVED, BANK STATEMENT RECONCILED
+Trigger: owner's RAK Bank transaction history (8 Dec 2026, 15:00 PKT).
+- QXJ7HYWD marked RECEIVED: Fidelity sent $6,482.41 on 7 Dec; the bank credited $6,467.41 on 8 Dec (1 day), $15.00 short.
+- All three transfers reconcile to the cent against the bank: QSL3NPMZ $9,923.18 sent / $9,908.18 credited (30 Oct); QUU0XA5O $15,662.29 / $15,647.29 (12 Nov); QXJ7HYWD $6,482.41 / $6,467.41 (8 Dec). Total sent $32,067.88, credited $32,022.88, cost $45.00, a flat $15.00 each time regardless of size.
+- The bank's three "Funds transfer between own accounts" debits ($9,921 / $15,648 / $6,468 on the same days) are the owner's own onward moves, not Fidelity items; they are not recorded on Tab 17.
+- Note wording now counts the transfers instead of saying "both times". index.html unchanged.
+- Tests: real builder on the live data; self-check passes; Tab 17 rendered with no errors. Not yet proven on a live run.
+
 ## workflow v1.628.1 (8 Dec 2026) - A SCAN RUNNING DURING AN UPLOAD SILENTLY REVERTED IT
 Trigger: audit at 12:56 PKT found GitHub back on scanner v1.627.0 / index v5.495 although the owner had uploaded v1.628.0 / v5.496 at 12:31.
 - Cause: the scan that started at 12:03 finished at 12:40. Its commit step does `git reset --soft origin/main`, but the runner's index still holds every file as checked out at 12:03. With the owner's newer commit now underneath, the stale scanner.py, index.html and changelog showed as "changes" and were committed back, reverting the upload. The workflow only ever meant to commit data files.
