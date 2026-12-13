@@ -1,3 +1,10 @@
+## scanner v1.633.0 (13 Dec 2026) - BAR DATES BY TRADING DAY, NOT SCAN DAY
+Trigger: the 12 Dec audit found APD bars dated Saturday 6 Dec and Sunday 7 Dec, and 9 Dec repeating 8 Dec: the daily bar store stamped every bar with the scan date. Weekend scans re-stamped Friday's bar twice; the 20-day volume averages and RSI drifted.
+- `_bar_store_merge` is called per market with that market's last completed session: US bars dated by `_us_session()` (NY close 16:00, holidays respected), PSX bars by new `_psx_session_date()` (15:30 PKT). Only the names being refreshed lose their row for that date; other names keep theirs.
+- One-time cleanup in the same merge: weekend-dated rows are dropped (4,534 rows across the store on the build box; all were scan-date stamps of Friday bars). Weekday rows were already correct once the evening scan ran, so they are kept.
+- `stamp['bar_dates']` records the two session dates each run.
+- index.html unchanged (v5.501). Tested: py_compile, selfcheck PASS, merge on the live bar store (APD: 2 Dec..11 Dec, no weekend rows; other names keep their rows).
+
 ## scanner v1.632.0 / index v5.501 (11 Dec 2026) - "FIX AS PER ACTION PLAN": FUNDAMENTALS FILL, DATED CONTENT, YOUR MONEY AGAINST THE MARKET
 Trigger: the all-tab audit (PSX set aside) found the stock-picking tabs starved of company figures and four tabs with undated or old hand-entered content; owner said "fix as per action plan".
 - Tab 23 Fundamental & Technical Buy: fair value was a join fault. The row builder read only the row's own IM3 value; the IM3 grade book (612 names, 403 valued) was never consulted. Now the grade book fills in when the row is empty (fz.src names which), margin of safety is derived from the fair value when the model left it blank, and a model value more than 2.5x the price (or under 0.3x) is refused with the reason printed instead of being called a bargain. On today's data: 26 of 40 growing names carry a fair value (was 19); 16 model values refused as unbelievable (e.g. a $7 fair value quoted 7x under the price).
