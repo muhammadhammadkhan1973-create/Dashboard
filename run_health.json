@@ -1,42 +1,36 @@
 {
- "t0": 1797844023,
+ "t0": 1797883633,
  "marks": {
-  "setup_done": 1797844050,
-  "scanner_done": 1797844266,
-  "scoring_done": 1797844292
+  "setup_done": 1797883653,
+  "scanner_done": 1797883886,
+  "scoring_done": 1797883899
  },
  "check_verdict": {
-  "book_at_check": 635,
-  "universe": 232,
-  "missing_im3": 16,
-  "missing_sample": [
-   "ALNY",
-   "AR",
-   "BLLN",
-   "CIEN",
-   "DK"
-  ],
+  "book_at_check": 651,
+  "universe": 231,
+  "missing_im3": 0,
+  "missing_sample": [],
   "full_rescore": false,
   "scorer_changed": false,
   "stale": false,
   "last_scored_seen": "2026-12-09T12:09:57"
  },
  "scoring_entry": {
-  "score_list": 16,
+  "score_list": 0,
   "full": false,
-  "sel": 16,
+  "sel": 0,
   "force_suppressed": false,
   "reason": "incremental",
-  "detail_missing": 67,
-  "n_universe": 232
+  "detail_missing": 50,
+  "n_universe": 231
  },
- "t_end": 1797844297,
+ "t_end": 1797883905,
  "status": "success",
- "wall_sec": 274,
+ "wall_sec": 272,
  "segments_sec": {
-  "setup": 27,
-  "scanner": 216,
-  "scoring": 26,
-  "commit_tail": 5
+  "setup": 20,
+  "scanner": 233,
+  "scoring": 13,
+  "commit_tail": 6
  }
 }
